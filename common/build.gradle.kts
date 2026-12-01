@@ -5,7 +5,7 @@ plugins {
 
 neoForge {
     enable {
-        neoFormVersion = "${sc.current.version}-${sc.properties["dependencies.neoform_timestamp"] as String}"
+        neoFormVersion = "${sc.current.version}-${sc.properties["dependencies.neoform_timestamp"]}"
         enabledSourceSets = sourceSets // All source sets use Minecraft code
     }
 
@@ -15,8 +15,8 @@ neoForge {
 }
 
 dependencies {
-    compileOnly("net.fabricmc:sponge-mixin:${sc.properties["dependencies.fabric_mixin"] as String}")
-    annotationProcessor(compileOnly("io.github.llamalad7:mixinextras-common:${sc.properties["dependencies.mixinextras"] as String}")!!)
+    compileOnly("net.fabricmc:sponge-mixin:${sc.properties["dependencies.fabric_mixin"]}")
+    annotationProcessor(compileOnly("io.github.llamalad7:mixinextras-common:${sc.properties["dependencies.mixinextras"]}")!!)
 }
 
 configurations {

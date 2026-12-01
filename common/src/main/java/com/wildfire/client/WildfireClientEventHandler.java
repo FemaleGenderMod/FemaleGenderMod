@@ -118,7 +118,7 @@ public final class WildfireClientEventHandler {
         tooltipAppender.accept(WildfireLang.ARMOR_TOOLTIP.translateColored(TextColor.LIGHT_PURPLE, formatted));
     }
 
-    public static void renderHud(GuiGraphicsExtractor context/*? <=26.3 >> ')'*//*, net.minecraft.client.DeltaTracker tickCounter*/) {
+    public static void renderHud(GuiGraphicsExtractor context/*? if <=26.3 >> ')'*//*, net.minecraft.client.DeltaTracker tickCounter*/) {
         var client = Minecraft.getInstance();
         if (client.gui.screen() instanceof WardrobeBrowserScreen) {
             SyncedPlayerList.resetTimer();

@@ -55,7 +55,7 @@ public class PhysicsDebugHudEntry implements WildfireDebugEntry {
         if(config == null) return;
 
         BothBreastsPhysics breastPhysics = config.breastPhysics();
-        var lines = new DebugLines(/*? <=26.3 >> ')'*//*GROUP*/);
+        var lines = new DebugLines(/*? if <=26.3 >> ')'*//*GROUP*/);
 
         var swingState = BreastPhysics.getSwingState(player);
         if(!swingState.isSwinging()) {

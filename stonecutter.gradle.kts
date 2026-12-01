@@ -32,7 +32,7 @@ tasks.named<Wrapper>("wrapper") {
 
 tasks.register("generatePackageInfos") {
     description = "Generates package-info files for any packages that are missing them"
-    dependsOn(stonecutter.tasks.named("generatePackageInfos") { branch.id.isNotEmpty() })
+    dependsOn(stonecutter.tasks.names("generatePackageInfos") { branch.id.isNotEmpty() })
 }
 
 tasks.register("runData") {
@@ -40,12 +40,15 @@ tasks.register("runData") {
 }
 
 tasks.register<OptimizePng>("optimizePng") {
+    description = "Runs optipng on new .png files"
     inputFiles.from(fileTree(layout.projectDirectory) {
         include("*/src/main/resources/**/*.png")
     })
 }
 
 tasks.register<ValidateJson>("validateJson") {
+    description = "Validates that required JSON files can be parsed"
+    group = "verification"
     val modId: String = stonecutter.properties["mod_id"]
     inputs.property("modId", modId)
     criticalFiles.from(
@@ -55,7 +58,7 @@ tasks.register<ValidateJson>("validateJson") {
         "neoforge/src/main/resources/${modId}.neo.mixins.json",
     )
     rootTranslation.set(layout.projectDirectory.file(
-        "fabric/versions/${stonecutter.current?.project}/src/main/generated/assets/${modId}/lang/en_us.json",
+        "fabric/versions/${stonecutter.active?.project}/src/main/generated/assets/${modId}/lang/en_us.json",
     ))
     translationFiles.from(fileTree(layout.projectDirectory) {
         include("*/versions/*/src/main/generated/assets/${modId}/lang/*.json")
@@ -72,8 +75,9 @@ tasks.register<ValidateJson>("validateJson") {
 }
 
 tasks.register<ATtoCTConverter>("convertATtoCT") {
+    description = "Converts NeoForge access transformers to Fabric class tweakers"
     atPath = layout.projectDirectory.file("common/src/main/resources/META-INF/accesstransformer.cfg")
-    ctPath = layout.projectDirectory.file("fabric/src/main/resources/${stonecutter.properties["mod_id"] as String}.classtweaker")
+    ctPath = layout.projectDirectory.file("fabric/src/main/resources/${stonecutter.properties["mod_id"]}.classtweaker")
 }
 
 val loaderOnly: ProjectNode.() -> Boolean = {
@@ -83,7 +87,7 @@ val loaderOnly: ProjectNode.() -> Boolean = {
 tasks.register("publishMods") {
     description = "Publish mod to both platforms, for both loaders, and all versions"
     group = "publishing"
-    dependsOn(stonecutter.tasks.named("publishMods", loaderOnly))
+    dependsOn(stonecutter.tasks.names("publishMods", loaderOnly))
 }
 
 stonecutter tasks {

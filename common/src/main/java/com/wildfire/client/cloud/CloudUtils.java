@@ -22,28 +22,38 @@ import com.mojang.authlib.services.MinecraftServicesSessionService;
 import com.wildfire.client.ClientHelper;
 import com.wildfire.common.WildfireGender;
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.TriState;
 
 public final class CloudUtils {
     private CloudUtils() {
         throw new UnsupportedOperationException();
     }
 
-    private static boolean loggedSessionTamperWarning = false;
+    private static volatile TriState sessionTamperCheck = TriState.DEFAULT;
     private static final String EXPECTED_YGGDRASIL_BASE_URL = "https://sessionserver.mojang.com/session/minecraft/";
 
     static boolean hasTheSessionServiceBeenTamperedWith() {
-        var sessionService = Minecraft.getInstance().services().sessionService();
+        if(sessionTamperCheck == TriState.DEFAULT) {
+            sessionTamperCheck = TriState.from(checkForSessionTampering());
+        }
 
-        // minecraft normally uses yggdrasil here; if this is not the case, either mojang has made some serious
-        // changes to sessions, or someone is replacing this with something that shouldn't be here.
+        return sessionTamperCheck == TriState.TRUE;
+    }
+
+    private static boolean checkForSessionTampering() {
+        Minecraft client = Minecraft.getInstance();
+        var sessionService = client.services().sessionService();
+
+        // verify that the session service class is exactly what we expect
+        // identity comparison is used here to ensure that this isn't fooled by a subclass like instanceof would be
         if(sessionService.getClass() != MinecraftServicesSessionService.class) {
-            logSessionTamperWarning("Detected likely session service tampering; got {} instead of the expected Yggdrasil session service", sessionService.getClass());
+            logSessionTamperWarning("Detected likely session service tampering; got {} instead of the expected Minecraft session service", sessionService.getClass());
             return true;
         } else {
             var yggdrasil = (MinecraftServicesSessionService) sessionService;
             // additionally verify for potential cracked client tampering here
             if(!EXPECTED_YGGDRASIL_BASE_URL.equals(ClientHelper.INSTANCE.getSessionUrl(yggdrasil))) {
-                logSessionTamperWarning("Detected likely session service tampering; Yggdrasil base URL is not the expected Mojang-provided value");
+                logSessionTamperWarning("Detected likely session service tampering; session service base URL is not the expected Mojang-provided value");
                 return true;
             }
         }
@@ -51,13 +61,8 @@ public final class CloudUtils {
         return false;
     }
 
-    @SuppressWarnings("SameParameterValue")
     private static void logSessionTamperWarning(String message, Object... args) {
-        if(loggedSessionTamperWarning) {
-            return;
-        }
         WildfireGender.LOGGER.warn(message, args);
         WildfireGender.LOGGER.warn("Cloud sync will be unavailable for this session");
-        loggedSessionTamperWarning = true;
     }
 }

@@ -60,6 +60,8 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.Executor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.User;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.apache.commons.lang3.StringUtils;
@@ -118,7 +120,15 @@ public final class CloudSync {
 
     /// @return A [SyncUnavailable] enum indicating the reason for syncing being unavailable, or `null` if available
     public static @Nullable SyncUnavailable unavailableReason() {
-        var sessionUuid = Minecraft.getInstance().getUser().getProfileId();
+        // implementation note: the user's xuid is intentionally not used here as the game doesn't
+        // use it outside of sending telemetry, and is not set by DevAuth (used in Fabric development environments).
+        // as such, I don't feel it's a reliable enough indicator that an account is legitimate or not
+        // for our use case
+
+        Minecraft client = Minecraft.getInstance();
+        User user = client.getUser();
+
+        UUID sessionUuid = user.getProfileId();
         // offline mode sessions use a version 3 UUID
         if(sessionUuid.version() != 4) {
             return SyncUnavailable.INVALID_ACCOUNT;
@@ -128,8 +138,7 @@ public final class CloudSync {
             return SyncUnavailable.INVALID_ACCOUNT;
         }
 
-        var client = Minecraft.getInstance();
-        var connection = client.getConnection();
+        ClientPacketListener connection = client.getConnection();
         if(connection == null) {
             return null;
         }
@@ -379,11 +388,11 @@ public final class CloudSync {
     ///
     /// @see #queueFetch(UUID)
     public static CompletableFuture<Map<UUID, JsonObject>> getMultiple(Collection<UUID> uuids) {
-        return CompletableFuture.supplyAsync(() -> {
-            if(isFetchingDisabled(false)) {
-                return Collections.emptyMap();
-            }
+        if(isFetchingDisabled(false)) {
+            return CompletableFuture.completedFuture(Collections.emptyMap());
+        }
 
+        return CompletableFuture.supplyAsync(() -> {
             var url = URI.create(getCloudServer() + "/players");
             var json = new JsonArray();
             uuids.forEach(uuid -> json.add(uuid.toString()));
