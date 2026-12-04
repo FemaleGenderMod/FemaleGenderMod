@@ -19,7 +19,6 @@
 package com.wildfire.client.cloud;
 
 import com.mojang.authlib.services.MinecraftServicesSessionService;
-import com.wildfire.client.ClientHelper;
 import com.wildfire.common.WildfireGender;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.TriState;
@@ -30,7 +29,6 @@ public final class CloudUtils {
     }
 
     private static volatile TriState sessionTamperCheck = TriState.DEFAULT;
-    private static final String EXPECTED_YGGDRASIL_BASE_URL = "https://sessionserver.mojang.com/session/minecraft/";
 
     static boolean hasTheSessionServiceBeenTamperedWith() {
         if(sessionTamperCheck == TriState.DEFAULT) {
@@ -49,13 +47,6 @@ public final class CloudUtils {
         if(sessionService.getClass() != MinecraftServicesSessionService.class) {
             logSessionTamperWarning("Detected likely session service tampering; got {} instead of the expected Minecraft session service", sessionService.getClass());
             return true;
-        } else {
-            var yggdrasil = (MinecraftServicesSessionService) sessionService;
-            // additionally verify for potential cracked client tampering here
-            if(!EXPECTED_YGGDRASIL_BASE_URL.equals(ClientHelper.INSTANCE.getSessionUrl(yggdrasil))) {
-                logSessionTamperWarning("Detected likely session service tampering; session service base URL is not the expected Mojang-provided value");
-                return true;
-            }
         }
 
         return false;

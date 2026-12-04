@@ -18,7 +18,6 @@
 
 package com.wildfire.client;
 
-import com.mojang.authlib.services.MinecraftServicesSessionService;
 import com.wildfire.api.Gender;
 import com.wildfire.client.config.ClientConfig;
 import com.wildfire.client.render.GenderRenderState;
@@ -47,8 +46,6 @@ public interface ClientHelper {
     }
 
     @Nullable GenderRenderState getRenderState(HumanoidRenderState state);
-
-    String getSessionUrl(MinecraftServicesSessionService service);
 
     /// Determines if the mod should play the gender hurt sound in addition to the vanilla hurt sound upon
     /// an [Avatar] entity taking damage.
