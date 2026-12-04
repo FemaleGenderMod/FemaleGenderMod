@@ -19,41 +19,19 @@
 package com.wildfire.client.cloud;
 
 import com.mojang.authlib.services.MinecraftServicesSessionService;
-import com.wildfire.common.WildfireGender;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.TriState;
 
 public final class CloudUtils {
     private CloudUtils() {
         throw new UnsupportedOperationException();
     }
 
-    private static volatile TriState sessionTamperCheck = TriState.DEFAULT;
-
-    static boolean hasTheSessionServiceBeenTamperedWith() {
-        if(sessionTamperCheck == TriState.DEFAULT) {
-            sessionTamperCheck = TriState.from(checkForSessionTampering());
-        }
-
-        return sessionTamperCheck == TriState.TRUE;
-    }
-
-    private static boolean checkForSessionTampering() {
+    static boolean checkForSessionTampering() {
         Minecraft client = Minecraft.getInstance();
         var sessionService = client.services().sessionService();
 
         // verify that the session service class is exactly what we expect
         // identity comparison is used here to ensure that this isn't fooled by a subclass like instanceof would be
-        if(sessionService.getClass() != MinecraftServicesSessionService.class) {
-            logSessionTamperWarning("Detected likely session service tampering; got {} instead of the expected Minecraft session service", sessionService.getClass());
-            return true;
-        }
-
-        return false;
-    }
-
-    private static void logSessionTamperWarning(String message, Object... args) {
-        WildfireGender.LOGGER.warn(message, args);
-        WildfireGender.LOGGER.warn("Cloud sync will be unavailable for this session");
+        return sessionService.getClass() != MinecraftServicesSessionService.class;
     }
 }

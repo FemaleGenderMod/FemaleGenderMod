@@ -134,7 +134,7 @@ public final class CloudSync {
             return SyncUnavailable.INVALID_ACCOUNT;
         }
 
-        if(CloudUtils.hasTheSessionServiceBeenTamperedWith()) {
+        if(CloudUtils.checkForSessionTampering()) {
             return SyncUnavailable.INVALID_ACCOUNT;
         }
 
