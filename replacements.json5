@@ -1,5 +1,4 @@
 {
-    // See https://stonecutter.kikugie.dev/wiki/config/params.html#replacements
     // TL;DR: define a new replacement here, such as:
     //
     //  // tip: add a '!' prefix to the name to invert it (i.e. make it active by default)
@@ -17,6 +16,8 @@
     //
     //  //~ name *or use '//~ !name' instead to disable inverted replacements*
     //  // ... code ...
+    //
+    // See also https://stonecutter.kikugie.dev/wiki/config/params.html#replacements
 
     "26.2": {
         when: ">=26.2",
@@ -50,8 +51,10 @@
         strings: [
             ["TextColor.fromRgb(0xFFAA00)", "TextColor.GOLD"],
             ["TextColor.fromRgb(0xFF55FF)", "TextColor.LIGHT_PURPLE"],
+            ["TextColor.fromRgb(0xAA00AA)", "TextColor.DARK_PURPLE"],
             ["TextColor.fromRgb(0xFFFFFF)", "TextColor.WHITE"],
             ["TextColor.fromRgb(0x5555FF)", "TextColor.BLUE"],
+            ["TextColor.fromRgb(0x55FFFF)", "TextColor.AQUA"],
             ["TextColor.fromRgb(0x55FF55)", "TextColor.GREEN"],
         ],
     },
@@ -79,6 +82,13 @@
                     replacement: "net.minecraft.ChatFormatting.$1",
                 },
             },
+        ],
+    },
+
+    entity_portrait_widget: {
+        when: ">=26.4-*",
+        strings: [
+            ["net.minecraft.client.gui.screens.inventory.InventoryScreen", "net.minecraft.client.gui.screens.social.EntityPortraitWidget"],
         ],
     },
 }

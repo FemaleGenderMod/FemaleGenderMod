@@ -18,11 +18,10 @@
 
 package com.wildfire.neoforge.client;
 
-import com.mojang.authlib.services.MinecraftServicesSessionService;
 import com.wildfire.api.WildfireAPI;
 import com.wildfire.client.ClientHelper;
-import com.wildfire.common.WildfireGender;
 import com.wildfire.client.render.GenderRenderState;
+import com.wildfire.common.WildfireGender;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -30,11 +29,9 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.decoration.Mannequin;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jspecify.annotations.Nullable;
-import java.util.Objects;
 
 public class NeoClientHelper implements ClientHelper {
 
@@ -52,32 +49,6 @@ public class NeoClientHelper implements ClientHelper {
     @Override
     public GenderRenderState getRenderState(HumanoidRenderState state) {
         return state.getRenderData(STATE);
-    }
-
-    @Override
-    public String getSessionUrl(final MinecraftServicesSessionService service) {
-        String baseUrl;
-        //Note: We need to use reflection here as Neo protects certain packages from coremods
-        //? if <=26.2 {
-        /*baseUrl = ObfuscationReflectionHelper.getPrivateValue(
-            MinecraftServicesSessionService.class,
-            service,
-            "baseUrl"
-        );
-        *///? } else {
-        // TODO change this to use a cached #getField() instead?
-        var discovery = ((com.mojang.authlib.services.MinecraftServicesDiscoveryService) ObfuscationReflectionHelper.getPrivateValue(
-            MinecraftServicesSessionService.class,
-            service,
-            "discoveryService"
-        ));
-        assert discovery != null; // we know this can't be null, but just so intellij stops complaining about it
-        baseUrl = discovery.getUrl(com.mojang.authlib.services.response.discovery.Service.SESSION, "join");
-        if (baseUrl.endsWith("join")) {
-            baseUrl = baseUrl.substring(0, baseUrl.length() - 4);
-        }
-        //? }
-        return baseUrl;
     }
 
     @Override

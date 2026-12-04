@@ -1,9 +1,10 @@
 {
     "$schema": "https://stonecutter.kikugie.dev/settings-schema/latest.json",
-    "vcs": "26.3",
+    "vcs": "26.4",
     "versions": {
         "26.1:26.1.2": ["", "common", "fabric", "neoforge"],
         "26.2:26.2": ["", "common", "fabric", "neoforge"],
         "26.3:26.3": ["", "common", "fabric", "neoforge"],
+        "26.4:26.4-pre-3": ["", "common", "fabric"],
     }
 }
