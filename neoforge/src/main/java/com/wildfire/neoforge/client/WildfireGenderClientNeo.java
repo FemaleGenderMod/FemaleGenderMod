@@ -160,14 +160,14 @@ public class WildfireGenderClientNeo {
     }
 
     //? if <=26.3 {
-    /*private void registerDebugEntries(RegisterDebugEntriesEvent event) {
+    /*private void registerDebugEntries(net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent event) {
         var self = new com.wildfire.client.render.debug.GenderDebugHudEntry(true);
         event.register(self.id(), self);
         var other = new com.wildfire.client.render.debug.GenderDebugHudEntry(false);
         event.register(other.id(), other);
         // only register this in dev env, as this likely isn't going to be very useful anywhere else.
         if (LoaderAgnostics.INSTANCE.isDevelopmentEnv()) {
-            var phyiscs = new com.wildfire.client.render.debug.PhysicsDebugHudEntry();
+            var physics = new com.wildfire.client.render.debug.PhysicsDebugHudEntry();
             event.register(physics.id(), physics);
         }
     }
