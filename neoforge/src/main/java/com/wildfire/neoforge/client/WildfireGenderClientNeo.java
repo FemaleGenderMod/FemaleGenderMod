@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+//~ register_hud_layers
 package com.wildfire.neoforge.client;
 
 import com.google.common.reflect.TypeToken;
@@ -29,8 +30,6 @@ import com.wildfire.client.command.WildfireClientCommand;
 import com.wildfire.client.config.ClientConfig;
 import com.wildfire.client.gui.SyncedPlayerList;
 import com.wildfire.client.render.GenderRenderState;
-import com.wildfire.client.render.debug.GenderDebugHudEntry;
-import com.wildfire.client.render.debug.PhysicsDebugHudEntry;
 import com.wildfire.client.resources.GenderArmorResourceManager;
 import com.wildfire.common.LoaderAgnostics;
 import com.wildfire.common.WildfireGender;
@@ -66,11 +65,10 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddAttributeTooltipsEvent;
@@ -99,8 +97,9 @@ public class WildfireGenderClientNeo {
 
         modEventBus.addListener(RegisterKeyMappingsEvent.class, this::registerKeybindings);
         modEventBus.addListener(AddClientReloadListenersEvent.class, this::registerReloadListeners);
-        modEventBus.addListener(RegisterDebugEntriesEvent.class, this::registerDebugEntries);
-        modEventBus.addListener(RegisterGuiLayersEvent.class, this::registerOverlays);
+        //? if <=26.3 *FIXME*
+        //modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent.class, this::registerDebugEntries);
+        modEventBus.addListener(RegisterHudLayersEvent.class, this::registerOverlays);
         modEventBus.addListener(RegisterRenderStateModifiersEvent.class, this::registerRenderStateModifiers);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, this::addLayers);
 
@@ -160,17 +159,22 @@ public class WildfireGenderClientNeo {
         event.addListener(GenderArmorResourceManager.ID, GenderArmorResourceManager.INSTANCE);
     }
 
-    private void registerDebugEntries(RegisterDebugEntriesEvent event) {
-        event.register(GenderDebugHudEntry.SELF, new GenderDebugHudEntry(true));
-        event.register(GenderDebugHudEntry.OTHER, new GenderDebugHudEntry(false));
+    //? if <=26.3 {
+    /*private void registerDebugEntries(RegisterDebugEntriesEvent event) {
+        var self = new com.wildfire.client.render.debug.GenderDebugHudEntry(true);
+        event.register(self.id(), self);
+        var other = new com.wildfire.client.render.debug.GenderDebugHudEntry(false);
+        event.register(other.id(), other);
         // only register this in dev env, as this likely isn't going to be very useful anywhere else.
         if (LoaderAgnostics.INSTANCE.isDevelopmentEnv()) {
-            event.register(PhysicsDebugHudEntry.ID, new PhysicsDebugHudEntry());
+            var phyiscs = new com.wildfire.client.render.debug.PhysicsDebugHudEntry();
+            event.register(physics.id(), physics);
         }
     }
+    *///?}
 
-    private void registerOverlays(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.TAB_LIST, WildfireGender.id("player_list"), WildfireClientEventHandler::renderHud);
+    private void registerOverlays(RegisterHudLayersEvent event) {
+        event.registerAbove(VanillaHudLayers.TAB_LIST, WildfireGender.id("player_list"), WildfireClientEventHandler::renderHud);
     }
 
     private void registerRenderStateModifiers(RegisterRenderStateModifiersEvent event) {

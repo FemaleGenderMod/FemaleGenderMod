@@ -91,4 +91,12 @@
             ["net.minecraft.client.gui.screens.inventory.InventoryScreen", "net.minecraft.client.gui.screens.social.EntityPortraitWidget"],
         ],
     },
+
+    register_hud_layers: {
+        when: ">=26.4",
+        strings: [
+            ["RegisterGuiLayersEvent", "RegisterHudLayersEvent"],
+            ["VanillaGuiLayers", "VanillaHudLayers"],
+        ],
+    },
 }
