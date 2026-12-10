@@ -86,7 +86,7 @@
     },
 
     entity_portrait_widget: {
-        when: ">=26.4-*",
+        when: ">=26.4",
         strings: [
             ["net.minecraft.client.gui.screens.inventory.InventoryScreen", "net.minecraft.client.gui.screens.social.EntityPortraitWidget"],
         ],

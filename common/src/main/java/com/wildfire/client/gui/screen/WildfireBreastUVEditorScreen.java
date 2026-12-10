@@ -214,7 +214,7 @@ public class WildfireBreastUVEditorScreen extends BaseWildfireScreen {
             return;
         }
 
-        //? if >=26.4-* {
+        //? if >=26.4 {
         int mouseX = graphics.mouseX();
         int mouseY = graphics.mouseY();
         //?}
@@ -337,13 +337,13 @@ public class WildfireBreastUVEditorScreen extends BaseWildfireScreen {
                     if(click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 
                         if(selectedDirection != direction) {
-                            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F/*? if >=26.4-* >> ')'*/, 0.25F));
+                            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F/*? if >=26.4 >> ')'*/, 0.25F));
                             selectedDirection = direction; // store which rect was clicked
                             rebuildWidgets();
                         }
                     } else if(click.button() == InputConstants.MOUSE_BUTTON_RIGHT && selectedDirection != null) {
                         selectedDirection = null;
-                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F/*? if >=26.4-* >> ')'*/, 0.25F));
+                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F/*? if >=26.4 >> ')'*/, 0.25F));
                         rebuildWidgets();
                     }
                     return true;
