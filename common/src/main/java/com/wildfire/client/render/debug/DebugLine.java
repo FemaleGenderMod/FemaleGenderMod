@@ -21,7 +21,7 @@ package com.wildfire.client.render.debug;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import java.util.function.Consumer;
 
-public sealed interface DebugLine permits DebugFactLine,  DebugLine.Literal {
+public sealed interface DebugLine permits DebugFactLine, DebugLine.Literal {
     static DebugLine fact(String name, Consumer<DebugFactLine.Fact> builder) {
         return new DebugFactLine(name, builder);
     }
@@ -32,7 +32,7 @@ public sealed interface DebugLine permits DebugFactLine,  DebugLine.Literal {
 
     void addToDisplay(DebugGroup group, DebugScreenDisplayer displayer);
 
-    public record Literal(String value) implements DebugLine {
+    record Literal(String value) implements DebugLine {
         @Override
         public void addToDisplay(final DebugGroup group, final DebugScreenDisplayer displayer) {
             //? if >=26.4 {

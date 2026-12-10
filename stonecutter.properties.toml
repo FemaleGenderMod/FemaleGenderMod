@@ -93,7 +93,8 @@ publish.modrinth = "bcOsQHnC"
 
 ["26.4"]
     publish.version_title = "26.4"
+    # TODO add 26.4.1 when that releases
     publish.versions = ["26.4"]
 [fabric."26.4"]
-    meta.minecraft_version = ">=26.4-alpha.8 <26.4"
+    meta.minecraft_version = ">=26.4 <26.4"
     dependencies.fabric_api = "0.169.1"
