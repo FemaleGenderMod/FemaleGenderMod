@@ -1,7 +1,2 @@
-- Mannequin breast appearances can now be customized when the server has the mod installed or in singleplayer with `/fgmserver mannequin`
-- Reworked player configuration caches to be properly split on the client and server
-- Fixed armor trims incorrectly rendering the entire trim atlas on 26.1 and 26.2
-- Fixed UV editor screen not handling clicks properly on 26.3
-- Fixed armor stands incorrectly loading data that doesn't exist if there's other data in the `custom_data` component
-- Removed the contributor list query that was done once per game session
-- The Fabric version now declares an incompatibility with the old mod ID to warn when an older version is also present
+- Added support for 26.4
+- Added/updated Polish and German translations
