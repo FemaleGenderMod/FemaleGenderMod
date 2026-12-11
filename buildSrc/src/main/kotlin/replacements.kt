@@ -18,13 +18,16 @@ private val JSON = Json {
     prettyPrint = true
 }
 
+private var lastReadTime = -1L
 @Suppress("ObjectPropertyName")
 private lateinit var _replacements: Map<String, Replacement>
 
 val Project.replacements: Map<String, Replacement> get() {
-    if(!::_replacements.isInitialized) {
-        val file = project.rootProject.file("replacements.json5")
+    val file = project.rootProject.file("replacements.json5")
+    //If the replacements haven't been initialized yet or the last time the file was modified, look it up again
+    if(!::_replacements.isInitialized || lastReadTime != file.lastModified()) {
         _replacements = JSON.decodeFromString(file.readText())
+        lastReadTime = file.lastModified()
     }
     return _replacements
 }
