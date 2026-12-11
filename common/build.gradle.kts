@@ -30,4 +30,7 @@ configurations {
         extendsFrom(commonJava)
         outgoing.artifacts(sourceSets.named("datagen").map { it.java.sourceDirectories.files })
     }
+    consumable("commonDataClasses") {
+        outgoing.artifacts(sourceSets.named("datagen").map { it.output.classesDirs.files })
+    }
 }
