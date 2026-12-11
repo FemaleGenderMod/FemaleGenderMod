@@ -30,6 +30,9 @@ import com.wildfire.client.command.WildfireClientCommand;
 import com.wildfire.client.config.ClientConfig;
 import com.wildfire.client.gui.SyncedPlayerList;
 import com.wildfire.client.render.GenderRenderState;
+import com.wildfire.client.render.debug.GenderDebugHudEntry;
+import com.wildfire.client.render.debug.PhysicsDebugHudEntry;
+import com.wildfire.client.render.debug.WildfireDebugEntry;
 import com.wildfire.client.resources.GenderArmorResourceManager;
 import com.wildfire.common.LoaderAgnostics;
 import com.wildfire.common.WildfireGender;
@@ -37,6 +40,7 @@ import com.wildfire.common.entities.avatars.AbstractAvatarConfigHolder;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -48,6 +52,7 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.TriState;
 import net.minecraft.world.damagesource.DamageEffects;
@@ -97,8 +102,8 @@ public class WildfireGenderClientNeo {
 
         modEventBus.addListener(RegisterKeyMappingsEvent.class, this::registerKeybindings);
         modEventBus.addListener(AddClientReloadListenersEvent.class, this::registerReloadListeners);
-        //? if <=26.3 *FIXME*
-        //modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent.class, this::registerDebugEntries);
+        //Note: We intentionally don't specify the event class so that depending on mc version it can pick the correct method
+        modEventBus.addListener(this::registerDebugEntries);
         modEventBus.addListener(RegisterHudLayersEvent.class, this::registerOverlays);
         modEventBus.addListener(RegisterRenderStateModifiersEvent.class, this::registerRenderStateModifiers);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, this::addLayers);
@@ -161,17 +166,25 @@ public class WildfireGenderClientNeo {
 
     //? if <=26.3 {
     /*private void registerDebugEntries(net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent event) {
-        var self = new com.wildfire.client.render.debug.GenderDebugHudEntry(true);
-        event.register(self.id(), self);
-        var other = new com.wildfire.client.render.debug.GenderDebugHudEntry(false);
-        event.register(other.id(), other);
+        addDebugEntries(event::register);
+    }
+    *///?} else {
+    private void registerDebugEntries(net.neoforged.neoforge.registries.RegisterEvent event) {
+        event.register(net.minecraft.client.core.registries.ClientRegistries.DEBUG_SCREEN_ENTRY, helper -> addDebugEntries(helper::register));
+    }
+    //?}
+
+    private void addDebugEntries(BiConsumer<Identifier, WildfireDebugEntry> registrar) {
+        var self = new GenderDebugHudEntry(true);
+        registrar.accept(self.id(), self);
+        var other = new GenderDebugHudEntry(false);
+        registrar.accept(other.id(), other);
         // only register this in dev env, as this likely isn't going to be very useful anywhere else.
         if (LoaderAgnostics.INSTANCE.isDevelopmentEnv()) {
-            var physics = new com.wildfire.client.render.debug.PhysicsDebugHudEntry();
-            event.register(physics.id(), physics);
+            var physics = new PhysicsDebugHudEntry();
+            registrar.accept(physics.id(), physics);
         }
     }
-    *///?}
 
     private void registerOverlays(RegisterHudLayersEvent event) {
         event.registerAbove(VanillaHudLayers.TAB_LIST, WildfireGender.id("player_list"), WildfireClientEventHandler::renderHud);
