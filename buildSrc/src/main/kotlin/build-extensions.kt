@@ -41,9 +41,6 @@ private val Project.modPublishExtension get() = extensions.getByType<ModPublishE
 private val Project.modrinthToken get() = providers.environmentVariable("MODRINTH_TOKEN")
 private val Project.cfToken get() = providers.environmentVariable("CURSEFORGE_TOKEN")
 
-private val Project.publishVersions: List<String>
-    get() = stonecutterBuild.properties.raw("publish", "versions").asList().map { it.asPrimitive().toString() }
-
 val Project.performDryRun get() = modrinthToken.getOrNull() == null && cfToken.getOrNull() == null
 
 val Project.basePublishingOps get() = modPublishExtension.publishOptions {
@@ -73,7 +70,10 @@ val Project.modrinthOps get() = modPublishExtension.modrinthOptions {
     accessToken.set(modrinthToken)
     projectId.set(stonecutterBuild.properties["publish.modrinth"] as String)
     environment.set(CLIENT_ONLY_SERVER_OPTIONAL)
-    minecraftVersions.set(publishVersions)
+    minecraftVersionRange {
+        start.set(stonecutterBuild.properties["publish.min_version"])
+        end.set(stonecutterBuild.properties["publish.max_version"])
+    }
 }
 
 val Project.cfOps get() = modPublishExtension.curseforgeOptions {
@@ -82,7 +82,10 @@ val Project.cfOps get() = modPublishExtension.curseforgeOptions {
     projectSlug.set("female-gender")
     client.set(true)
     server.set(true)
-    minecraftVersions.set(publishVersions)
+    minecraftVersionRange {
+        start.set(stonecutterBuild.properties["publish.min_version"])
+        end.set(stonecutterBuild.properties["publish.max_version"])
+    }
 }
 
 internal fun <K, V> MutableMap<K, V>.expand(vararg items: Pair<K, V>) {

@@ -56,7 +56,8 @@ publish.modrinth = "bcOsQHnC"
 
 ["26.1"]
     publish.version_title = "26.1.x"
-    publish.versions = ["26.1", "26.1.1", "26.1.2"]
+    publish.min_version = "26.1"
+    publish.max_version = "26.1.2"
 [fabric."26.1"]
     meta.minecraft_version = ">=26.1 <26.2"
     dependencies.fabric_api = "0.144.3"
@@ -65,11 +66,12 @@ publish.modrinth = "bcOsQHnC"
     dependencies.neo_version = "26.1.2.109"
     meta.min_neo_version = "26.1.2.97"
     publish.version_title = "26.1.2"
-    publish.versions = ["26.1.2"]
+    publish.min_version = "26.1.2"
 
 ["26.2"]
     publish.version_title = "26.2"
-    publish.versions = ["26.2"]
+    publish.min_version = "26.2"
+    publish.max_version = "26.2"
 [common."26.2"]
     dependencies.neoform_timestamp = "2"
 [fabric."26.2"]
@@ -82,7 +84,8 @@ publish.modrinth = "bcOsQHnC"
 
 ["26.3"]
     publish.version_title = "26.3"
-    publish.versions = ["26.3"]
+    publish.min_version = "26.3"
+    publish.max_version = "26.3"
 [fabric."26.3"]
     meta.minecraft_version = ">=26.3 <26.4"
     dependencies.fabric_api = "0.160.5"
@@ -93,8 +96,8 @@ publish.modrinth = "bcOsQHnC"
 
 ["26.4"]
     publish.version_title = "26.4"
-    # TODO add 26.4.1 when that releases
-    publish.versions = ["26.4"]
+    publish.min_version = "26.4"
+    publish.max_version = "latest"
 [fabric."26.4"]
     meta.minecraft_version = ">=26.4 <27.1"
     dependencies.fabric_api = "0.169.1"
