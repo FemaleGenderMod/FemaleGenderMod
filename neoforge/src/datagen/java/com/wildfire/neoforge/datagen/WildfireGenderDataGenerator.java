@@ -16,12 +16,17 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+//~ modern_datagen
+
 package com.wildfire.neoforge.datagen;
 
 import com.wildfire.api.WildfireAPI;
+import com.wildfire.common.WildfireLang;
 import com.wildfire.datagen.WildfireGenderArmorProvider;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
+import net.minecraft.DetectedVersion;
+import net.minecraft.data.metadata.PackMetadataGenerator;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
@@ -34,11 +39,10 @@ public class WildfireGenderDataGenerator {
 
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Client event) {
-        DataGenerator gen = event.getGenerator();
-        PackOutput output = gen.getPackOutput();
-        gen.addProvider(true, new WildfireLangProvider(output, WildfireAPI.MODID));
-        gen.addProvider(true, new WildfireSoundsProvider(output, WildfireAPI.MODID));
-        //~ if >=26.3 'getLookupProvider' -> 'getReloadableLookupProvider'
-        gen.addProvider(true, new WildfireGenderArmorProvider(output, event.getReloadableLookupProvider(), WildfireAPI.MODID));
-	}
+        event.addProvider(WildfireLangProvider::new);
+        event.addProvider(WildfireSoundsProvider::new);
+        event.addProvider(WildfireGenderArmorProvider::new);
+        event.addProvider(output -> new PackMetadataGenerator(output).add(PackMetadataSection.CLIENT_TYPE, new PackMetadataSection(
+            WildfireLang.RESOURCE_PACK_DESCRIPTION.translate(), DetectedVersion.BUILT_IN.packVersion(PackType.CLIENT_RESOURCES).minorRange())));
+    }
 }

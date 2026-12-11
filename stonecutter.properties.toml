@@ -96,9 +96,9 @@ publish.modrinth = "bcOsQHnC"
     # TODO add 26.4.1 when that releases
     publish.versions = ["26.4"]
 [fabric."26.4"]
-    meta.minecraft_version = ">=26.4 <26.4"
+    meta.minecraft_version = ">=26.4 <27.1"
     dependencies.fabric_api = "0.169.1"
 [neoforge."26.4"]
     meta.minecraft_version = "[26.4,27.1)"
-    meta.min_neo_version = "26.4.0.0-beta"
-    dependencies.neo_version = "26.4.0.9-beta"
+    meta.min_neo_version = "26.4.0.12-beta"
+    dependencies.neo_version = "26.4.0.19-beta"

@@ -18,6 +18,7 @@
 
 package com.wildfire.neoforge.datagen;
 
+import com.wildfire.api.WildfireAPI;
 import com.wildfire.datagen.lang.WildfireLangData;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.data.CachedOutput;
@@ -28,9 +29,9 @@ class WildfireLangProvider extends LanguageProvider {
 
     private final WildfireLangData langData;
 
-    WildfireLangProvider(PackOutput output, String modId) {
-        super(output, modId, "en_us");
-        this.langData = new WildfireLangData(output, modId);
+    WildfireLangProvider(PackOutput output) {
+        super(output, WildfireAPI.MODID, "en_us");
+        this.langData = new WildfireLangData(output, WildfireAPI.MODID);
     }
 
     @Override

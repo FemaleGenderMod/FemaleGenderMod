@@ -32,6 +32,7 @@ import org.jspecify.annotations.Nullable;
 public enum WildfireLang {
     // TODO change this path?
     MOD_NAME("player_list.title", "Female Gender Mod"),
+    RESOURCE_PACK_DESCRIPTION("pack", "description", "Resources for Female Gender Mod"),
 
     ARMOR_TOOLTIP("armor.tooltip"),
 

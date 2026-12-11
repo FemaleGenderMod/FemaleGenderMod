@@ -18,9 +18,15 @@
 
 package com.wildfire.fabric.datagen;
 
+import com.wildfire.common.WildfireLang;
 import com.wildfire.datagen.WildfireGenderArmorProvider;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import net.minecraft.DetectedVersion;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.metadata.PackMetadataGenerator;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 
 public class WildfireGenderDataGenerator implements DataGeneratorEntrypoint {
 
@@ -29,6 +35,8 @@ public class WildfireGenderDataGenerator implements DataGeneratorEntrypoint {
 		var pack = dataGen.createPack();
 		pack.addProvider(WildfireLangProvider::new);
 		pack.addProvider(WildfireSoundsProvider::new);
-		pack.addProvider((output, registries) -> new WildfireGenderArmorProvider(output, registries, output.getModId()));
+		pack.addProvider(WildfireGenderArmorProvider::new);
+        pack.addProvider((PackOutput output) -> new PackMetadataGenerator(output).add(PackMetadataSection.CLIENT_TYPE, new PackMetadataSection(
+            WildfireLang.RESOURCE_PACK_DESCRIPTION.translate(), DetectedVersion.BUILT_IN.packVersion(PackType.CLIENT_RESOURCES).minorRange())));
 	}
 }

@@ -19,6 +19,7 @@
 package com.wildfire.datagen;
 
 import com.wildfire.api.IGenderArmor;
+import com.wildfire.api.WildfireAPI;
 import com.wildfire.api.data.GenderArmorProvider;
 import com.wildfire.api.impl.GenderArmor;
 import java.util.concurrent.CompletableFuture;
@@ -27,8 +28,8 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 
 public class WildfireGenderArmorProvider extends GenderArmorProvider {
-    public WildfireGenderArmorProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String modid) {
-		super(output, registries, modid);
+    public WildfireGenderArmorProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+		super(output, registries);
 	}
 
 	@Override

@@ -95,12 +95,6 @@ public class WildfireLangData {
         add(builder, "neoforge.screen.mods.info.description." + modId, description);
     }
 
-    private void addFromFallback(BiConsumer<String, String> builder, WildfireLang lang) {
-        String message = lang.getFallback();
-        Preconditions.checkNotNull(message, "Fallback string for %s is null", lang);
-        add(builder, lang, message);
-    }
-
     private void add(BiConsumer<String, String> builder, WildfireLang lang, String... translations) {
         String translationKey = lang.getTranslationKey();
         if (translations.length == 0) {
@@ -156,7 +150,6 @@ public class WildfireLangData {
         add(builder, WildfireLang.CREDITS_GENERAL, "General");
         add(builder, WildfireLang.CREDITS_TRANSLATORS, "Translators");
 
-        addFromFallback(builder, WildfireLang.MOD_NAME);
         add(builder, WildfireLang.PLAYER_LIST_SETTINGS, "Settings");
         add(builder, WildfireLang.PLAYER_LIST_SYNC_STATUS, "Sync Status");
         add(builder, WildfireLang.PLAYER_LIST_LOADING, "Loading Data...");
@@ -203,9 +196,6 @@ public class WildfireLangData {
         add(builder, WildfireLang.CHAR_SETTINGS_OVERRIDE_PHYSICS, "Armor Physics: %1$s");
 
         add(builder, WildfireLang.LABEL_GENDER, "Gender");
-        addFromFallback(builder, WildfireLang.LABEL_FEMALE);
-        addFromFallback(builder, WildfireLang.LABEL_MALE);
-        addFromFallback(builder, WildfireLang.LABEL_OTHER);
 
         add(builder, WildfireLang.LABEL_ENABLED, "Enabled");
         add(builder, WildfireLang.LABEL_DISABLED, "Disabled");
@@ -288,7 +278,6 @@ public class WildfireLangData {
         add(builder, WildfireLang.GENERIC_BRACKETS, "[%1$s]");
         add(builder, WildfireLang.GENERIC_ELLIPSIS_SUFFIX, "%1$s...");
         add(builder, WildfireLang.GENERIC_CONCAT, "%1$s%2$s");
-        addFromFallback(builder, WildfireLang.GENERIC_COMMA);
         add(builder, WildfireLang.GENERIC_SPACE, "%1$s %2$s");
         add(builder, WildfireLang.GENERIC_DASH_EXPLANATION, "%1$s - %2$s");
 
@@ -318,32 +307,6 @@ public class WildfireLangData {
         add(builder, WildfireLang.COMMAND_ARMOR_STAND_NO_COMPONENT, "Returned breast data component was null; do you have Hide in Armor on?");
         addCommand(builder, WildfireLang.COMMAND_TRIM, "trim [glint]", "Equips a chestplate with a trim pre-applied onto yourself");
 
-        addFromFallback(builder, WildfireLang.COMMAND_VERSION_INFO);
-        addFromFallback(builder, WildfireLang.COMMAND_SYNCED_PLAYER_COUNT);
-
-        addFromFallback(builder, WildfireLang.COMMAND_ENTITY_MUST_BE_MANNEQUIN);
-        addFromFallback(builder, WildfireLang.COMMAND_ENTITY_MUST_BE_AVATAR_LIKE);
-        addFromFallback(builder, WildfireLang.COMMAND_SERVER_NO_MOD_ON_CLIENT);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_SET_VALUE);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_COPIED_MULTIPLE_VALUES);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_NO_CHANGES);
-        addFromFallback(builder, WildfireLang.COMMAND_SERVER_INVALID_GENDER);
-
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_GENDER);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_BREAST_SIZE);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_X_OFFSET);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_Y_OFFSET);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_Z_OFFSET);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_CLEAVAGE);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_SHOW_IN_ARMOR);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_PHYSICS);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_PHYSICS_BOUNCE);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_PHYSICS_FLOPPY);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_PHYSICS_UNIBOOB);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_HURT_SOUNDS);
-        addFromFallback(builder, WildfireLang.COMMAND_MANNEQUIN_DATA_HURT_PITCH);
-        addFromFallback(builder, WildfireLang.MANNEQUIN_CANT_EDIT_NO_PERMISSIONS);
-
         // TODO do these debug command strings need to be translated?
         add(builder, WildfireLang.DEBUG_COMMAND_LOOKING_AT, "Looking at: %1$s");
         add(builder, WildfireLang.DEBUG_COMMAND_LOOKING_AT_NONE, "No entity in sight.");
@@ -359,7 +322,12 @@ public class WildfireLangData {
         generateConfigTranslations(builder);
         addDescription(builder, "Adds extra customization options to the player model by adding breasts for a more feminine appearance");
 
-        // intentionally omitted as they aren't used anywhere:
+        for (final WildfireLang lang : WildfireLang.values()) {
+            String fallback = lang.getFallback();
+            if (fallback != null) {
+                add(builder, lang, fallback);
+            }
+        }
     }
 
     private void generateConfigTranslations(BiConsumer<String, String> builder) {

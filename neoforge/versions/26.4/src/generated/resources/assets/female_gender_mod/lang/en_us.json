@@ -246,5 +246,6 @@
   "key.female_gender_mod.toggle": "Toggle Breast Rendering",
   "modmenu.descriptionTranslation.female_gender_mod": "Adds extra customization options to the player model by adding breasts for a more feminine appearance",
   "neoforge.screen.mods.info.description.female_gender_mod": "Adds extra customization options to the player model by adding breasts for a more feminine appearance",
+  "pack.female_gender_mod.description": "Resources for Female Gender Mod",
   "toast.female_gender_mod.get_started": "Press %1$s to get started!"
 }

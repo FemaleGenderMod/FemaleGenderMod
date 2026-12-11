@@ -99,4 +99,11 @@
             ["VanillaGuiLayers", "VanillaHudLayers"],
         ],
     },
+
+    modern_datagen: {
+        when: ">=26.4",
+        strings: [
+            ["createProvider", "addProvider"],
+        ],
+    },
 }
