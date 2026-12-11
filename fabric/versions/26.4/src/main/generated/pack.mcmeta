@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": {
+      "fallback": "Resources for Female Gender Mod",
+      "translate": "pack.female_gender_mod.description"
+    },
+    "max_format": 104,
+    "min_format": 104
+  }
+}

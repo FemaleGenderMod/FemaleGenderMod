@@ -21,8 +21,8 @@ package com.wildfire.client.gui;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.wildfire.common.WildfireHelper;
-import com.wildfire.common.config.validator.ConfigValidator;
 import com.wildfire.common.config.validator.ConfigRange;
+import com.wildfire.common.config.validator.ConfigValidator;
 import com.wildfire.common.config.value.ConfigValue;
 import it.unimi.dsi.fastutil.floats.Float2ObjectFunction;
 import it.unimi.dsi.fastutil.floats.FloatConsumer;
@@ -143,10 +143,11 @@ public class WildfireSlider extends AbstractWidget implements IFancyFontRenderer
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        if (!this.visible) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics/*? if <=26.3 >> ')'*//*, int mouseX, int mouseY, float delta*/) {
+        if(!this.visible) {
             return;
         }
+
         int xP = getX() + 2;
         graphics.fill(xP - 2, getY(), getRight(), getBottom(), 0x80222222);
         int xPos = getX() + 2 + (int) (this.value * (float)(this.width - 3));
@@ -158,7 +159,8 @@ public class WildfireSlider extends AbstractWidget implements IFancyFontRenderer
             graphics.fill(xPos2 - 2, getY() + 1, xPos2, getBottom() - 1, ARGB.white(0x78));
         }
 
-        int textColor = (isHoveredOrFocused()&&active) || changed ? CommonColors.SOFT_YELLOW : CommonColors.WHITE;
+        //~ if >=26.4 isHoveredOrFocused -> isHighlighted
+        int textColor = (isHighlighted() && active) || changed ? CommonColors.SOFT_YELLOW : CommonColors.WHITE;
         if(!active) {
             textColor = 0xFF666666;
         }
@@ -219,14 +221,15 @@ public class WildfireSlider extends AbstractWidget implements IFancyFontRenderer
         updateMessage();
     }
 
-    public WildfireSlider setVisible(boolean visible) {
+    //? if >=26.4
+    @Override
+    public void setVisible(boolean visible) {
         if (this.visible != visible) {
             this.visible = visible;
             if (visible) {
                 lastMSInitialized = Util.getMillis();
             }
         }
-        return this;
     }
 
     @Override
@@ -276,9 +279,7 @@ public class WildfireSlider extends AbstractWidget implements IFancyFontRenderer
             if (validator instanceof ConfigRange<Float>(Float minInclusive, Float maxInclusive)) {
                 return range(minInclusive, maxInclusive);
             }
-            //TODO: Do we care about having a logging message? If so where should we get the key name from
-            //WildfireGender.LOGGER.warn("No range available for {}", key.key());
-            return this;
+            throw new IllegalArgumentException("Expected ConfigRange<Float> validator, instead got " + validator.getClass());
         }
 
         public Builder range(float min, float max) {

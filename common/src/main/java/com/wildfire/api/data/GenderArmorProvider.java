@@ -43,17 +43,20 @@ public abstract class GenderArmorProvider implements DataProvider {
     private final Map<Identifier, IGenderArmor> armorConfigs = new HashMap<>();
     private final CompletableFuture<HolderLookup.Provider> registries;
     private final PathProvider pathProvider;
-    private final String modId;
 
+    @Deprecated(forRemoval = true)
     protected GenderArmorProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String modId) {
+        this(output, registries);
+    }
+
+    protected GenderArmorProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         this.registries = registries;
         this.pathProvider = output.createPathProvider(Target.RESOURCE_PACK, PREFIX);
-        this.modId = modId;
     }
 
     @Override
     public final String getName() {
-        return "Gender Armor Provider: " + modId;
+        return "Gender Armor Provider";
     }
 
     @Override

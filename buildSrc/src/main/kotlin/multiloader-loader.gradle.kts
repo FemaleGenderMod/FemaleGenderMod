@@ -74,6 +74,14 @@ dependencies {
     commonJava(project(path = commonPath, configuration = "commonJava"))
     commonResources(project(path = commonPath, configuration = "commonResources"))
     commonDataJava(project(path = commonPath, configuration = "commonDataJava"))
+    if (System.getProperty("idea.sync.active") == "true") {
+        // IDE-only: Gradle compiles common's sources directly via source(commonDataJava),
+        // but IntelliJ needs real class dependencies to resolve them.
+        add("datagenCompileOnly", project(path = commonPath)) {
+            attributes { attribute(loaderAttribute, "common") }
+        }
+        add("datagenCompileOnly", project(path = commonPath, configuration = "commonDataClasses"))
+    }
 }
 
 tasks.named<JavaCompile>("compileJava") {

@@ -18,6 +18,7 @@
 
 package com.wildfire.neoforge.datagen;
 
+import com.wildfire.api.WildfireAPI;
 import com.wildfire.datagen.WildfireSoundData;
 import java.util.Arrays;
 import net.minecraft.data.PackOutput;
@@ -25,8 +26,8 @@ import net.neoforged.neoforge.common.data.SoundDefinition;
 import net.neoforged.neoforge.common.data.SoundDefinitionsProvider;
 
 class WildfireSoundsProvider extends SoundDefinitionsProvider {
-	WildfireSoundsProvider(PackOutput output, String modId) {
-		super(output, modId);
+	WildfireSoundsProvider(PackOutput output) {
+		super(output, WildfireAPI.MODID);
 	}
 
 	@Override

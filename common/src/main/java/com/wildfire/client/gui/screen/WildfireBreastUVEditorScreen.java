@@ -34,9 +34,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -142,7 +140,7 @@ public class WildfireBreastUVEditorScreen extends BaseWildfireScreen {
                                 default -> TextColor.WHITE;
                                 //~ if >=26.2 'getColor()' -> 'getValue()'
                             }).getValue();
-                            ctx.blitSprite(RenderPipelines.GUI_TEXTURED,
+                            ctx.blitSprite(guiTextured(),
                                     isAdd ? TEXTURE_ADD : TEXTURE_SUBTRACT,
                                     button.getX() + button.getWidth() / 2 - 3,
                                     button.getY() + button.getHeight() / 2 - 3,
@@ -182,10 +180,10 @@ public class WildfireBreastUVEditorScreen extends BaseWildfireScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics/*? if <=26.3 >> ')'*//*, int mouseX, int mouseY, float delta*/) {
         //super.renderBackground(ctx, mouseX, mouseY, delta);
         extractTransparentBackground(graphics);
-        //ctx.drawTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND, (this.width - 190) / 2, (this.height - 107) / 2, 0, 0, 190, 107, 512, 512);
+        //ctx.drawTexture(guiTextured(), BACKGROUND, (this.width - 190) / 2, (this.height - 107) / 2, 0, 0, 190, 107, 512, 512);
         int w = this.width - (this.width - sidebarWidth) - 10;
 
         graphics.fill(this.width - sidebarWidth, 0, this.width, this.height, ARGB.black(0xCC));
@@ -195,7 +193,6 @@ public class WildfireBreastUVEditorScreen extends BaseWildfireScreen {
         graphics.fill(uvWindowPos.x() - 2, uvWindowPos.y() - 2, uvWindowPos.x() + textureDrawWidth + 2, uvWindowPos.y() + textureDrawWidth + 2, ARGB.black(0xCC));
         graphics.fill(uvWindowPos.x(), uvWindowPos.y(), uvWindowPos.x() + textureDrawWidth, uvWindowPos.y() + textureDrawWidth, CommonColors.WHITE);
     }
-
 
     @Override
     public void tick() {
@@ -211,15 +208,20 @@ public class WildfireBreastUVEditorScreen extends BaseWildfireScreen {
 
     // TODO this should be broken up into smaller methods
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics/*? if <=26.3 >> ')'*//*, int mouseX, int mouseY, float delta*/) {
         LivingEntity entity = getEntity();
         if(!(entity instanceof ClientAvatarEntity avatar)) {
             return;
         }
 
+        //? if >=26.4 {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        //?}
+
         if(selectedUVs != null) {
             //noinspection SuspiciousNameCombination
-            graphics.blit(RenderPipelines.GUI_TEXTURED, avatar.getSkin().body().texturePath(),
+            graphics.blit(guiTextured(), avatar.getSkin().body().texturePath(),
                     uvWindowPos.x(), uvWindowPos.y(),
                     0, 0, textureDrawWidth, textureDrawWidth, textureDrawWidth, textureDrawWidth);
 
@@ -263,11 +265,19 @@ public class WildfireBreastUVEditorScreen extends BaseWildfireScreen {
             modelScale = 200;
         }
 
-        InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, this.width / 2 - modelScale, this.height / 2 - modelScale, this.width / 2 + modelScale,
-            this.height / 2 + modelScale, modelScale, getEntityScale(entity, 0, false), mouseX, mouseY, entity);
+        //~ entity_portrait_widget
+        net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
+            graphics,
+            this.width / 2 - modelScale, this.height / 2 - modelScale,
+            this.width / 2 + modelScale, this.height / 2 + modelScale,
+            modelScale, getEntityScale(entity, 0, false),
+            //? if <=26.3
+            //mouseX, mouseY,
+            entity);
+        //~ !entity_portrait_widget
         drawScrollingString(graphics, getTitle(), uvWindowPos.x(), 20, TextAlignment.CENTER, CommonColors.WHITE, textureDrawWidth, 2, false);
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics/*? if <=26.3 >> ')'*//*, mouseX, mouseY, delta*/);
     }
 
     private void drawFaceBorders(GuiGraphicsExtractor graphics, UVLayout uvList, int mouseX, int mouseY, boolean faded) {
@@ -327,13 +337,13 @@ public class WildfireBreastUVEditorScreen extends BaseWildfireScreen {
                     if(click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 
                         if(selectedDirection != direction) {
-                            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F/*? if >=26.4 >> ')'*/, 0.25F));
                             selectedDirection = direction; // store which rect was clicked
                             rebuildWidgets();
                         }
                     } else if(click.button() == InputConstants.MOUSE_BUTTON_RIGHT && selectedDirection != null) {
                         selectedDirection = null;
-                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F/*? if >=26.4 >> ')'*/, 0.25F));
                         rebuildWidgets();
                     }
                     return true;

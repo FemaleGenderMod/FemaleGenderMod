@@ -35,8 +35,6 @@ import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -149,9 +147,9 @@ public class WildfireFirstTimeSetupScreen extends BaseWildfireScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics/*? if <=26.3 >> ')'*//*, int mouseX, int mouseY, float delta*/) {
         extractTransparentBackground(graphics);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, (this.width - SCREEN_WIDTH) / 2, (this.height - 200) / 2, 0, 0, SCREEN_WIDTH, 200, 512, 512);
+        graphics.blit(guiTextured(), BACKGROUND, (this.width - SCREEN_WIDTH) / 2, (this.height - 200) / 2, 0, 0, SCREEN_WIDTH, 200, 512, 512);
     }
 
     @Override
@@ -161,8 +159,8 @@ public class WildfireFirstTimeSetupScreen extends BaseWildfireScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics/*? if <=26.3 >> ')'*//*, int mouseX, int mouseY, float delta*/) {
+        super.extractRenderState(graphics/*? if <=26.3 >> ')'*//*, mouseX, mouseY, delta*/);
 
         int x = this.width / 2;
         int y = this.height / 2;
@@ -177,7 +175,16 @@ public class WildfireFirstTimeSetupScreen extends BaseWildfireScreen {
         drawScaledScrollingString(graphics, NOTICE, x - (SCREEN_WIDTH / 2), y + 63, TextAlignment.CENTER, CommonColors.DARK_GRAY, SCREEN_WIDTH, 6, false, 0.8F);
 
         var fakeKeira = this.fakeKeira.get().getEntity();
-        InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x - 132, y - 13, x - 75, y + 60, 50, getEntityScale(fakeKeira, 0.4f), mouseX, mouseY, fakeKeira);
+        //~ entity_portrait_widget
+        net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
+            graphics,
+            x - 132, y - 13,
+            x - 75, y + 60,
+            50, getEntityScale(fakeKeira, 0.4f),
+            //? if <26.4-*
+            //mouseX, mouseY,
+            fakeKeira);
+        //~ !entity_portrait_widget
     }
 
     @Override

@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+//~ register_hud_layers
 package com.wildfire.neoforge.client;
 
 import com.google.common.reflect.TypeToken;
@@ -31,6 +32,7 @@ import com.wildfire.client.gui.SyncedPlayerList;
 import com.wildfire.client.render.GenderRenderState;
 import com.wildfire.client.render.debug.GenderDebugHudEntry;
 import com.wildfire.client.render.debug.PhysicsDebugHudEntry;
+import com.wildfire.client.render.debug.WildfireDebugEntry;
 import com.wildfire.client.resources.GenderArmorResourceManager;
 import com.wildfire.common.LoaderAgnostics;
 import com.wildfire.common.WildfireGender;
@@ -38,6 +40,7 @@ import com.wildfire.common.entities.avatars.AbstractAvatarConfigHolder;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -49,6 +52,7 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.TriState;
 import net.minecraft.world.damagesource.DamageEffects;
@@ -66,11 +70,10 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddAttributeTooltipsEvent;
@@ -99,8 +102,9 @@ public class WildfireGenderClientNeo {
 
         modEventBus.addListener(RegisterKeyMappingsEvent.class, this::registerKeybindings);
         modEventBus.addListener(AddClientReloadListenersEvent.class, this::registerReloadListeners);
-        modEventBus.addListener(RegisterDebugEntriesEvent.class, this::registerDebugEntries);
-        modEventBus.addListener(RegisterGuiLayersEvent.class, this::registerOverlays);
+        //Note: We intentionally don't specify the event class so that depending on mc version it can pick the correct method
+        modEventBus.addListener(this::registerDebugEntries);
+        modEventBus.addListener(RegisterHudLayersEvent.class, this::registerOverlays);
         modEventBus.addListener(RegisterRenderStateModifiersEvent.class, this::registerRenderStateModifiers);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, this::addLayers);
 
@@ -160,17 +164,30 @@ public class WildfireGenderClientNeo {
         event.addListener(GenderArmorResourceManager.ID, GenderArmorResourceManager.INSTANCE);
     }
 
-    private void registerDebugEntries(RegisterDebugEntriesEvent event) {
-        event.register(GenderDebugHudEntry.SELF, new GenderDebugHudEntry(true));
-        event.register(GenderDebugHudEntry.OTHER, new GenderDebugHudEntry(false));
+    //? if <=26.3 {
+    /*private void registerDebugEntries(net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent event) {
+        addDebugEntries(event::register);
+    }
+    *///?} else {
+    private void registerDebugEntries(net.neoforged.neoforge.registries.RegisterEvent event) {
+        event.register(net.minecraft.client.core.registries.ClientRegistries.DEBUG_SCREEN_ENTRY, helper -> addDebugEntries(helper::register));
+    }
+    //?}
+
+    private void addDebugEntries(BiConsumer<Identifier, WildfireDebugEntry> registrar) {
+        var self = new GenderDebugHudEntry(true);
+        registrar.accept(self.id(), self);
+        var other = new GenderDebugHudEntry(false);
+        registrar.accept(other.id(), other);
         // only register this in dev env, as this likely isn't going to be very useful anywhere else.
         if (LoaderAgnostics.INSTANCE.isDevelopmentEnv()) {
-            event.register(PhysicsDebugHudEntry.ID, new PhysicsDebugHudEntry());
+            var physics = new PhysicsDebugHudEntry();
+            registrar.accept(physics.id(), physics);
         }
     }
 
-    private void registerOverlays(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.TAB_LIST, WildfireGender.id("player_list"), WildfireClientEventHandler::renderHud);
+    private void registerOverlays(RegisterHudLayersEvent event) {
+        event.registerAbove(VanillaHudLayers.TAB_LIST, WildfireGender.id("player_list"), WildfireClientEventHandler::renderHud);
     }
 
     private void registerRenderStateModifiers(RegisterRenderStateModifiersEvent event) {

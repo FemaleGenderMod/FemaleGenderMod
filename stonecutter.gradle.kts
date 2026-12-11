@@ -7,7 +7,7 @@ import dev.kikugie.stonecutter.data.tree.ProjectNode
 plugins {
     id("dev.kikugie.stonecutter")
     id("net.neoforged.moddev") version "2.0.147" apply false
-    id("net.fabricmc.fabric-loom") version "1.17-SNAPSHOT" apply false
+    id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT" apply false
     id("idea")
 }
 
@@ -19,19 +19,20 @@ idea {
     }
 }
 
-stonecutter active "26.3"
+stonecutter active "26.4"
 
 tasks.named<Wrapper>("wrapper") {
-    //Define wrapper values here so as to not have to always do so when updating gradlew.properties
-    gradleVersion = "9.7.1"
-    distributionSha256Sum = "92c1a136d76b5017732a66d2e0a648ebff00dd3687d8bff0d0047a1bd904fdf2"
-    //Note: We use the all distribution to make it easier to modify build scripts by being able to view the javadocs
+    gradleVersion = "9.8.2"
+    // https://gradle.org/release-checksums/
+    // Note that we use the -all distribution to make it easier to modify build scripts by being able
+    // to view Javadocs
+    distributionSha256Sum = "a1bb7e9651ef09e4cd9a62d471564e0ee23b5757e5f21fd7358d7cfc21018fdf"
     distributionType = Wrapper.DistributionType.ALL
 }
 
 tasks.register("generatePackageInfos") {
     description = "Generates package-info files for any packages that are missing them"
-    dependsOn(stonecutter.tasks.named("generatePackageInfos") { branch.id.isNotEmpty() })
+    dependsOn(stonecutter.tasks.names("generatePackageInfos") { branch.id.isNotEmpty() })
 }
 
 tasks.register("runData") {
@@ -39,22 +40,25 @@ tasks.register("runData") {
 }
 
 tasks.register<OptimizePng>("optimizePng") {
+    description = "Runs optipng on new .png files"
     inputFiles.from(fileTree(layout.projectDirectory) {
         include("*/src/main/resources/**/*.png")
     })
 }
 
 tasks.register<ValidateJson>("validateJson") {
+    description = "Validates that required JSON files can be parsed"
+    group = "verification"
     val modId: String = stonecutter.properties["mod_id"]
     inputs.property("modId", modId)
     criticalFiles.from(
         "fabric/src/main/resources/fabric.mod.json",
         "common/src/main/resources/${modId}.mixins.json",
         "fabric/src/main/resources/${modId}.fabric.mixins.json",
-        "neoforge/src/main/resources/${modId}.neo.mixins.json"
+        "neoforge/src/main/resources/${modId}.neo.mixins.json",
     )
     rootTranslation.set(layout.projectDirectory.file(
-        "fabric/versions/${stonecutter.current?.project}/src/main/generated/assets/${modId}/lang/en_us.json"
+        "fabric/versions/${stonecutter.active?.project}/src/main/generated/assets/${modId}/lang/en_us.json",
     ))
     translationFiles.from(fileTree(layout.projectDirectory) {
         include("*/versions/*/src/main/generated/assets/${modId}/lang/*.json")
@@ -66,13 +70,14 @@ tasks.register<ValidateJson>("validateJson") {
         "en_ca",
         "en_gb",
         //Exact matches such as "N" does not generate the duplicate file
-        "en_ud"
+        "en_ud",
     ))
 }
 
 tasks.register<ATtoCTConverter>("convertATtoCT") {
+    description = "Converts NeoForge access transformers to Fabric class tweakers"
     atPath = layout.projectDirectory.file("common/src/main/resources/META-INF/accesstransformer.cfg")
-    ctPath = layout.projectDirectory.file("fabric/src/main/resources/${stonecutter.properties["mod_id"] as String}.classtweaker")
+    ctPath = layout.projectDirectory.file("fabric/src/main/resources/${stonecutter.properties["mod_id"]}.classtweaker")
 }
 
 val loaderOnly: ProjectNode.() -> Boolean = {
@@ -82,7 +87,7 @@ val loaderOnly: ProjectNode.() -> Boolean = {
 tasks.register("publishMods") {
     description = "Publish mod to both platforms, for both loaders, and all versions"
     group = "publishing"
-    dependsOn(stonecutter.tasks.named("publishMods", loaderOnly))
+    dependsOn(stonecutter.tasks.names("publishMods", loaderOnly))
 }
 
 stonecutter tasks {
@@ -98,6 +103,12 @@ stonecutter parameters {
                 for((old, new) in value.strings) {
                     replace(old, new)
                 }
+                if(value.include.isNotEmpty()) {
+                    include(value.include)
+                }
+                if(value.exclude.isNotEmpty()) {
+                    exclude(value.exclude)
+                }
             }
 
             when(value.alwaysActive) {
@@ -111,6 +122,12 @@ stonecutter parameters {
                 direction = eval(current.version, value.`when`)
                 for((forward, backward) in value.regex) {
                     replace(forward.pattern, forward.replacement, backward.pattern, backward.replacement)
+                }
+                if(value.include.isNotEmpty()) {
+                    include(value.include)
+                }
+                if(value.exclude.isNotEmpty()) {
+                    exclude(value.exclude)
                 }
             }
 
