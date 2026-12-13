@@ -1,2 +1,2 @@
-- Added support for 26.4
-- Added/updated Polish and German translations
+- Hotfix for Fabric 26.4 singleplayer/dedicated servers not loading with Fabric API 0.169.4
+- Updated Spanish translations
