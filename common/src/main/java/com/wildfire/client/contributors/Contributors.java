@@ -48,7 +48,6 @@ public final class Contributors {
         addContributor("ad3cb52d-524b-41b4-b9d6-b91ec440811d", "Crosby", Contributor.Role.DEVELOPER);
         addContributor("618a8390-51b1-43b2-a53a-ab72c1bbd8bd", "Kichura", Contributor.Role.CI_MAINTAINER);
         addContributor("9a60e979-c890-4b43-a4c0-32d8a9f6b6b9", "SavLeftUs", Contributor.Role.VOICE_ACTOR_FEMALE);
-        addContributor("525b0455-15e9-49b7-b61d-f291e8ee6c5b", "Powerless001", Contributor.Role.GENERIC);
 
         addContributor("33feda66-c706-4725-8983-f62e5e6cbee7", "Bluelight", Contributor.Role.TRANSLATOR);
         addContributor("8fb5e95d-7f41-4b4c-b8c5-4f15ea3fa2c1", "ArcticWah", Contributor.Role.TRANSLATOR);
@@ -57,7 +56,6 @@ public final class Contributors {
         addContributor("4c3e3225-aec0-499c-b563-2b17cdb017f8", "Betawolfy", Contributor.Role.TRANSLATOR);
         addContributor("07ee0495-90ae-4138-9343-9c270020196b", "vyxiepie_", Contributor.Role.TRANSLATOR);
         addContributor("7852ea1e-d839-44fe-ba3f-fee183633c2f", "ninsent", Contributor.Role.TRANSLATOR);
-
 
         // technically not an actual individual contributor, but still a notable enough account to add here
         addContributor("372271ab-28f2-44bd-b585-95f43e010c22", "KeiraFGM", Contributor.Role.MASCOT, false);

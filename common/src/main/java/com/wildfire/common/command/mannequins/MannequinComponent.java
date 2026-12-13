@@ -81,9 +81,11 @@ import org.jspecify.annotations.Nullable;
     }
 
     public RequiredArgumentBuilder<CommandSourceStack, ?> argument(ServerCommandHelper helper, String name) {
-        return helper.argument(name, argument)
-            // this is safe to pass a possibly null value to as it simply sets a field which is null by default
-            .suggests(suggestionProvider);
+        var builder = helper.argument(name, argument);
+        if(suggestionProvider != null) {
+            builder.suggests(suggestionProvider);
+        }
+        return builder;
     }
 
     public boolean update(MannequinConfigHolder config, CommandContext<CommandSourceStack> ctx, String argName) throws CommandSyntaxException {

@@ -100,7 +100,7 @@ publish.modrinth = "bcOsQHnC"
     publish.max_version = "latest"
 [fabric."26.4"]
     meta.minecraft_version = ">=26.4 <27.1"
-    dependencies.fabric_api = "0.169.1"
+    dependencies.fabric_api = "0.169.4"
 [neoforge."26.4"]
     meta.minecraft_version = "[26.4,27.1)"
     meta.min_neo_version = "26.4.0.12-beta"
