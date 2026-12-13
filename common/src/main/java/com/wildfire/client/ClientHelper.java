@@ -1,0 +1,59 @@
+/*
+ * Wildfire's Female Gender Mod is a female gender mod created for Minecraft.
+ * Copyright (C) 2023-present WildfireRomeo
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package com.wildfire.client;
+
+import com.wildfire.api.Gender;
+import com.wildfire.client.config.ClientConfig;
+import com.wildfire.client.render.GenderRenderState;
+import com.wildfire.common.WildfireHelper;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.core.Holder;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.Avatar;
+import org.jspecify.annotations.Nullable;
+
+public interface ClientHelper {
+
+    ClientHelper INSTANCE = WildfireHelper.getService(ClientHelper.class);
+
+    Holder<SoundEvent> femaleHurt();
+
+    @Nullable
+    default Holder<SoundEvent> hurtSound(Gender gender) {
+        if (ClientConfig.config().overrides().disableSoundReplacement().get()) {
+            return null;
+        }
+        return switch (gender) {
+            case FEMALE, OTHER -> femaleHurt();
+            case MALE -> null;
+        };
+    }
+
+    @Nullable GenderRenderState getRenderState(HumanoidRenderState state);
+
+    /// Determines if the mod should play the gender hurt sound in addition to the vanilla hurt sound upon
+    /// an [Avatar] entity taking damage.
+    ///
+    /// If this returns `false`, the sound is assumed to be handled elsewhere, as this exists to work around
+    /// NeoForge's at entity sound event not being handled properly when mannequins take damage, which typically
+    /// replaces the vanilla hurt sound.
+    default boolean shouldOverlayHurtSound(Avatar avatar) {
+        return true;
+    }
+}

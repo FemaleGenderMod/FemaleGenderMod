@@ -1,0 +1,2 @@
+- Added support for 26.4
+- Added/updated Polish and German translations
