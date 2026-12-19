@@ -56,6 +56,7 @@ public final class Contributors {
         addContributor("4c3e3225-aec0-499c-b563-2b17cdb017f8", "Betawolfy", Contributor.Role.TRANSLATOR);
         addContributor("07ee0495-90ae-4138-9343-9c270020196b", "vyxiepie_", Contributor.Role.TRANSLATOR);
         addContributor("7852ea1e-d839-44fe-ba3f-fee183633c2f", "ninsent", Contributor.Role.TRANSLATOR);
+        addContributor("36e29628-b3be-49d9-b3f6-45a3acc928ba", "iFair_", Contributor.Role.TRANSLATOR);
 
         // technically not an actual individual contributor, but still a notable enough account to add here
         addContributor("372271ab-28f2-44bd-b585-95f43e010c22", "KeiraFGM", Contributor.Role.MASCOT, false);
